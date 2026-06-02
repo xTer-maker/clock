@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CyberClock | Future of Time</title>
+    <meta name="description" content="PWA Futuristic Clock, Calendar, Events and Countdown with solid dark high-contrast interface.">
+    <meta name="theme-color" content="#08090c">
+    
+    <!-- SEO & Open Graph -->
+    <meta property="og:title" content="CyberClock Pro">
+    <meta property="og:description" content="Hệ thống quản lý thời gian tương lai với giao diện tối ưu độ tương phản.">
+    <meta property="og:type" content="website">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        cyber: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#08090c',
+                            panel: '#111318',
+                            panelHeader: '#161920',
+                            border: 'rgba(0, 243, 255, 0.12)',
+                            cyan: '#00e5ff',
+                            purple: '#a855f7',
+                            pink: '#f43f5e',
+                            textMuted: '#9ca3af'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiQ3liZXJDbG9jayIsImshort_nameIjoiQ3liZXJDbG9jayIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3ciOiIjMDgwOTBjIiwidGhlbWVfY29sb3ciOiIjMDgwOTBjIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBQUVBQUFBQkNBWUFBQUJVSlFvT0FBQUFBWE5TUjBJQXJzNGM2UUFBQUFSblFVMUJBQWN4and2OFlRVUFBQUFKY0VoWmN3QUFEc01BQUE3REFjZHZxR1FBQUFBU1NVUkJWQ2hUWTJjZ0FBQUEvL0VBQVFEL0hBQkFBQUFBQUFBQ0NBQUFBQUFBQ0NBMDAwMDBCbmdBQUFBQUFBRkxvY2FsRGF0YSIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9wbmcifV19">
+
+    <style>
+        :root {
+            --cyan-accent: #00e5ff;
+            --purple-accent: #a855f7;
+            --pink-accent: #f43f5e;
+            --dark-bg: #08090c;
+            --panel-bg: #111318;
+            --panel-border: rgba(0, 243, 255, 0.12);
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Lưới Cyber Grid truyền thống, cực kỳ mờ để tăng tương phản chữ */
+        .cyber-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.015) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Solid Panel thay cho Glass Panel quá sáng */
+        .solid-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            border-radius: 12px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .solid-panel:hover {
+            border-color: rgba(0, 243, 255, 0.25);
+            box-shadow: 0 4px 30px rgba(0, 243, 255, 0.05);
+        }
+
+        /* Text Contrast Enhancements */
+        .neon-glow-cyan {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+        }
+        .neon-glow-purple {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+        }
+
+        /* Toàn bộ các View-Section bị ẩn bằng display: none !important */
+        .view-section {
+            display: none !important;
+        }
+        /* Chỉ hiển thị block khi có class active */
+        .view-section.active {
+            display: block !important;
+            animation: viewFadeIn 0.3s ease-out forwards;
+        }
+        /* Phân tách riêng biệt cấu hình flex khi active để tránh xung đột Tailwind flex */
+        .view-section.active.flex-layout {
+            display: flex !important;
+        }
+
+        @keyframes viewFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Đồng hồ Analog kiểu truyền thống */
+        .clock-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: #0d0f14;
+            border: 3px solid #1f2430;
+            box-shadow: 
+                inset 0 0 25px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(0, 243, 255, 0.03);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .clock-face {
+            width: 100%; height: 100%;
+            position: relative;
+        }
+
+        /* Các kim kim loại có độ tương phản cao */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-radius: 6px;
+            z-index: 10;
+        }
+        .hand-hour {
+            width: 6px; height: 28%;
+            background: #ffffff;
+            margin-left: -3px;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+        .hand-minute {
+            width: 4px; height: 40%;
+            background: var(--cyan-accent);
+            margin-left: -2px;
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+        }
+        .hand-second {
+            width: 2px; height: 44%;
+            background: var(--pink-accent);
+            margin-left: -1px;
+            z-index: 11;
+        }
+
+        .clock-center {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 14px; height: 14px;
+            background: #ffffff;
+            border: 3px solid var(--pink-accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 12;
+        }
+
+        .clock-marker {
+            position: absolute;
+            width: 2px; height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            left: 50%; margin-left: -1px;
+            transform-origin: 50% 160px;
+            top: 0;
+        }
+        .clock-marker.main {
+            width: 4px; height: 14px;
+            background: var(--cyan-accent);
+            margin-left: -2px;
+        }
+        .clock-number {
+            position: absolute;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #08090c; }
+        ::-webkit-scrollbar-thumb { background: #1f2430; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cyan-accent); }
+
+        /* Loader */
+        .app-loader {
+            position: fixed; inset: 0; background: var(--dark-bg); z-index: 9999;
+            display: flex; justify-content: center; align-items: center; transition: opacity 0.4s ease;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-100">
+    <!-- Nền lưới ảo -->
+    <div class="cyber-grid"></div>
+
+    <div id="app-loader" class="app-loader">
+        <div class="flex flex-col items-center gap-4">
+            <div class="w-12 h-12 border-4 border-cyber-border rounded-full border-t-cyber-cyan border-b-cyber-purple animate-spin"></div>
+            <div class="font-cyber tracking-widest text-cyber-cyan text-sm animate-pulse">BOOTING CHRONOS_CORE...</div>
+        </div>
+    </div>
+
+    <!-- Layout chính -->
+    <div class="flex h-screen overflow-hidden relative">
+        
+        <aside id="sidebar" class="solid-panel w-64 h-full flex-shrink-0 absolute md:relative z-40 transform -translate-x-full md:translate-x-0 border-y-0 border-l-0 rounded-none bg-[#0c0e14] border-r border-[#1f2430]">
+            <div class="h-full flex flex-col">
+                <!-- Header Sidebar -->
+                <div class="p-6 flex items-center justify-between border-b border-[#1f2430]">
+                    <div class="flex items-center gap-3">
+                        <i class="ph ph-hourglass-high text-2xl text-cyber-cyan"></i>
+                        <span class="font-cyber font-bold text-lg tracking-wider text-white">CHRONOS</span>
+                    </div>
+                    <button id="close-sidebar" class="md:hidden text-gray-400 hover:text-white">
+                        <i class="ph ph-x text-2xl"></i>
+                    </button>
+                </div>
+
+                <!-- Trạng thái tài khoản người dùng -->
+                <div class="px-4 py-4 border-b border-[#1f2430]">
+                    <div id="auth-container" class="bg-[#12151c]/60 border border-[#1f2430] p-3 rounded-lg flex items-center gap-3 cursor-pointer hover:bg-[#161a24] transition">
+                        <div id="user-avatar" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center overflow-hidden border border-[#1f2430]">
+                            <i class="ph ph-user text-lg text-gray-400"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p id="user-name" class="text-xs font-semibold text-white truncate" data-i18n="guest">Khách</p>
+                            <p id="user-email" class="text-[10px] text-gray-400 truncate" data-i18n="click_login">Bấm để kết nối</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh mục chức năng -->
+                <nav class="flex-1 overflow-y-auto py-3 space-y-1 px-3">
+                    <a href="#" data-target="home" class="menu-item active flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="ph ph-house text-lg"></i> <span data-i18n="menu_home">Trang chủ</span>
+                    </a>
+                    <a href="#" data-target="calendar" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="ph ph-calendar-blank text-lg"></i> <span data-i18n="menu_calendar">Lịch</span>
+                    </a>
+                    <a href="#" data-target="holidays" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="ph ph-confetti text-lg"></i> <span data-i18n="menu_holidays">Ngày lễ</span>
+                    </a>
+                    <a href="#" data-target="countdown" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="ph ph-hourglass text-lg"></i> <span data-i18n="menu_countdown">Đếm ngược</span>
+                    </a>
+                    <a href="#" data-target="stopwatch" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="ph ph-timer text-lg"></i> <span data-i18n="menu_stopwatch">Bấm giờ</span>
+                    </a>
+                    <a href="#" data-target="events" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="ph ph-push-pin text-lg"></i> <span data-i18n="menu_events">Sự kiện</span>
+                    </a>
+                    <a href="#" data-target="worldclock" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="ph ph-globe-hemisphere-west text-lg"></i> <span data-i18n="menu_world">Giờ thế giới</span>
+                    </a>
+                </nav>
+
+                <!-- Footer Sidebar -->
+                <div class="p-4 border-t border-[#1f2430]">
+                    <a href="#" data-target="settings" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i class="ph ph-gear text-lg"></i> <span data-i18n="menu_settings">Cài đặt</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Lớp phủ màn hình di động -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/75 z-30 hidden backdrop-blur-sm transition-opacity md:hidden"></div>
+
+        <!-- Màn hình chính -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden bg-[#08090c] relative">
+            
+            <header class="h-16 flex items-center justify-between px-6 bg-[#0c0e14] border-b border-[#1f2430] z-20">
+                <div class="flex items-center gap-4">
+                    <button id="open-sidebar" class="md:hidden text-gray-300 hover:text-white transition-colors">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                    <h1 id="header-title" class="text-sm font-bold tracking-widest text-white uppercase font-cyber" data-i18n="menu_home">Trang chủ</h1>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <!-- Nút bật/tắt tiếng nhanh -->
+                    <button id="toggle-sound" class="text-gray-400 hover:text-cyber-cyan transition-colors" title="Toggle Sound">
+                        <i class="ph ph-speaker-high text-lg"></i>
+                    </button>
+                    
+                    <!-- Lựa chọn ngôn ngữ -->
+                    <select id="lang-switcher" class="bg-[#12151c] border border-[#1f2430] text-xs rounded px-2.5 py-1.5 focus:outline-none focus:border-cyber-cyan text-gray-300 appearance-none cursor-pointer">
+                        <option value="vi" class="bg-[#0c0e14]">VI</option>
+                        <option value="en" class="bg-[#0c0e14]">EN</option>
+                        <option value="ja" class="bg-[#0c0e14]">JA</option>
+                        <option value="ko" class="bg-[#0c0e14]">KO</option>
+                        <option value="zh" class="bg-[#0c0e14]">ZH</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- Khung cuộn nội dung chính -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-8 relative">
+                
+                <section id="view-home" class="view-section active flex-layout h-full flex flex-col items-center justify-center">
+                    <!-- Hiển thị ngày tháng năm truyền thống -->
+                    <div id="home-date" class="mb-6 text-sm font-semibold tracking-[0.25em] text-gray-400 uppercase">
+                        --/--/----
+                    </div>
+
+                    <!-- Đồng hồ cơ học -->
+                    <div class="clock-container mb-8 transform scale-90 md:scale-100 transition-transform">
+                        <div class="clock-face" id="clock-face">
+                            <!-- Khởi tạo trục giữ các kim -->
+                            <div class="clock-center"></div>
+                            <div class="hand hand-hour" id="hand-hour"></div>
+                            <div class="hand hand-minute" id="hand-minute"></div>
+                            <div class="hand hand-second" id="hand-second"></div>
+                        </div>
+                    </div>
+
+                    <!-- Đồng hồ điện tử có độ tương phản cao trên nền tối -->
+                    <div class="text-center">
+                        <div id="digital-time" class="font-cyber text-4xl md:text-6xl font-bold tracking-widest text-white neon-glow-cyan">
+                            00:00:00
+                        </div>
+                        <div id="digital-ampm" class="mt-2 text-sm font-cyber font-semibold tracking-widest text-cyber-purple uppercase">
+                            --
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-calendar" class="view-section h-full">
+                    <div class="solid-panel p-6 h-full flex flex-col max-w-4xl mx-auto">
+                        <div class="flex justify-between items-center mb-6 border-b border-[#1f2430] pb-4">
+                            <h2 class="text-lg font-cyber font-bold text-white tracking-wider" id="calendar-month-year">Tháng --, ----</h2>
+                            <div class="flex gap-2">
+                                <button id="cal-prev" class="p-2 rounded bg-white/5 hover:bg-white/10 text-gray-300 transition-all"><i class="ph ph-caret-left"></i></button>
+                                <button id="cal-today" class="px-3.5 py-1.5 rounded text-xs bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/30 hover:bg-cyber-cyan/20 transition-all" data-i18n="today">Hôm nay</button>
+                                <button id="cal-next" class="p-2 rounded bg-white/5 hover:bg-white/10 text-gray-300 transition-all"><i class="ph ph-caret-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-2 text-center mb-2 font-cyber font-semibold text-gray-400 text-xs tracking-wider" id="cal-days-header">
+                            <!-- Tự động nạp từ Javascript -->
+                        </div>
+                        <div class="grid grid-cols-7 gap-2 flex-1" id="calendar-grid">
+                            <!-- Tự động nạp từ Javascript -->
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-worldclock" class="view-section">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-cyber font-bold text-white tracking-wider" data-i18n="menu_world">Giờ thế giới</h2>
+                            <button id="add-worldclock" class="px-3.5 py-1.5 bg-cyber-purple/10 text-cyber-purple border border-cyber-purple/30 rounded text-xs font-semibold hover:bg-cyber-purple/20 transition-all flex items-center gap-2">
+                                <i class="ph ph-plus"></i> <span data-i18n="add">Thêm múi giờ</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="world-clock-grid">
+                            <!-- Danh sách múi giờ dạng thẻ khối -->
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-stopwatch" class="view-section h-full flex flex-col items-center justify-center">
+                    <div class="solid-panel p-8 rounded-full w-72 h-72 flex flex-col items-center justify-center mb-8 relative border border-[#1f2430]">
+                        <!-- Vòng quay đo lường -->
+                        <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1.5"/>
+                            <circle id="sw-progress" cx="50" cy="50" r="46" fill="none" stroke="var(--cyan-accent)" stroke-width="1.5" stroke-dasharray="289" stroke-dashoffset="289" class="transition-all duration-75"/>
+                        </svg>
+                        <div id="sw-time" class="font-cyber text-3xl font-bold text-white z-10 tracking-widest">00:00.000</div>
+                        <div id="sw-ms" class="text-xs text-gray-400 mt-1 font-cyber z-10 tracking-wider">000 ms</div>
+                    </div>
+                    
+                    <div class="flex gap-4 mb-6">
+                        <button id="sw-start" class="w-12 h-12 rounded-full bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/30 flex items-center justify-center hover:bg-cyber-cyan hover:text-black transition-all">
+                            <i class="ph ph-play text-xl"></i>
+                        </button>
+                        <button id="sw-lap" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 text-gray-300 flex items-center justify-center hover:bg-white/10 transition-all" disabled>
+                            <i class="ph ph-flag text-xl"></i>
+                        </button>
+                        <button id="sw-reset" class="w-12 h-12 rounded-full bg-cyber-pink/10 border border-cyber-pink/30 text-cyber-pink flex items-center justify-center hover:bg-cyber-pink hover:text-black transition-all">
+                            <i class="ph ph-arrow-counter-clockwise text-xl"></i>
+                        </button>
+                    </div>
+
+                    <div class="w-full max-w-sm solid-panel p-4 h-40 overflow-y-auto" id="sw-laps">
+                        <!-- Vòng bấm giờ được ghi nhận -->
+                    </div>
+                </section>
+                
+                <section id="view-countdown" class="view-section">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-cyber font-bold text-white tracking-wider" data-i18n="menu_countdown">Đếm ngược</h2>
+                            <button class="px-3.5 py-1.5 bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/30 rounded text-xs font-semibold hover:bg-cyber-cyan/20 transition-all flex items-center gap-2">
+                                <i class="ph ph-plus"></i> <span data-i18n="add">Tạo mới</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Dự án Đếm ngược tiêu chuẩn -->
+                        <div class="solid-panel p-5 flex flex-col md:flex-row justify-between items-center border-l-4 border-l-cyber-purple bg-[#111318]/90">
+                            <div class="mb-4 md:mb-0 text-center md:text-left">
+                                <h3 class="text-base font-bold text-white">Năm Mới Dương Lịch</h3>
+                                <p class="text-xs text-gray-400 mt-1">Sự kiện chuyển giao năm mới quốc tế</p>
+                            </div>
+                            <div class="flex gap-3 font-cyber text-center">
+                                <div class="bg-black/40 border border-white/5 rounded p-2.5 min-w-[64px]">
+                                    <div class="text-xl text-cyber-cyan font-bold" id="cd-d">--</div>
+                                    <div class="text-[9px] text-gray-500 uppercase font-sans font-semibold mt-0.5" data-i18n="days">Ngày</div>
+                                </div>
+                                <div class="bg-black/40 border border-white/5 rounded p-2.5 min-w-[64px]">
+                                    <div class="text-xl text-white font-bold" id="cd-h">--</div>
+                                    <div class="text-[9px] text-gray-500 uppercase font-sans font-semibold mt-0.5" data-i18n="hours">Giờ</div>
+                                </div>
+                                <div class="bg-black/40 border border-white/5 rounded p-2.5 min-w-[64px]">
+                                    <div class="text-xl text-white font-bold" id="cd-m">--</div>
+                                    <div class="text-[9px] text-gray-500 uppercase font-sans font-semibold mt-0.5" data-i18n="mins">Phút</div>
+                                </div>
+                                <div class="bg-black/40 border border-white/5 rounded p-2.5 min-w-[64px]">
+                                    <div class="text-xl text-cyber-pink font-bold" id="cd-s">--</div>
+                                    <div class="text-[9px] text-gray-500 uppercase font-sans font-semibold mt-0.5" data-i18n="secs">Giây</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-events" class="view-section">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="text-lg font-cyber font-bold text-white tracking-wider mb-6" data-i18n="menu_events">Sự kiện Cá nhân</h2>
+                        <div class="solid-panel p-8 text-center text-gray-400">
+                            <i class="ph ph-calendar-check text-4xl text-gray-500 mb-3 block"></i>
+                            <span data-i18n="events_login_required">Vui lòng kết nối tài khoản Google để thiết lập và đồng bộ sự kiện cá nhân.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-holidays" class="view-section">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="text-lg font-cyber font-bold text-white tracking-wider mb-6" data-i18n="menu_holidays">Ngày Lễ Quốc Gia</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="holidays-container">
+                            <!-- Các ngày lễ quan trọng được tự động hiển thị -->
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-settings" class="view-section max-w-2xl mx-auto">
+                    <h2 class="text-lg font-cyber font-bold text-white tracking-wider mb-6" data-i18n="menu_settings">Cài đặt hệ thống</h2>
+                    
+                    <div class="solid-panel p-6 space-y-6">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="text-sm font-semibold text-white" data-i18n="sound_effects">Âm thanh Tick Tắc</h4>
+                                <p class="text-xs text-gray-400 mt-1" data-i18n="sound_desc">Bật/tắt âm thanh kim giây di chuyển mỗi giây</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="setting-sound" class="sr-only peer" checked>
+                                <div class="w-10 h-5.5 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-cyber-cyan"></div>
+                            </label>
+                        </div>
+                        
+                        <hr class="border-[#1f2430]">
+
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="text-sm font-semibold text-white" data-i18n="format_24h">Định dạng 24 Giờ</h4>
+                                <p class="text-xs text-gray-400 mt-1" data-i18n="format_24h_desc">Sử dụng định dạng 24h thay thế cho chuẩn AM/PM</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="setting-24h" class="sr-only peer" checked>
+                                <div class="w-10 h-5.5 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-cyber-purple"></div>
+                            </label>
+                        </div>
+
+                        <hr class="border-[#1f2430]">
+                        
+                        <div>
+                            <h4 class="text-sm font-semibold text-white mb-3" data-i18n="account">Tài khoản & Đồng bộ</h4>
+                            <div id="setting-auth-status" class="bg-black/30 p-4 border border-[#1f2430] rounded-lg flex items-center justify-between">
+                                <span class="text-xs text-gray-400" data-i18n="not_logged_in">Chưa đăng nhập. Dữ liệu hiện tại chỉ lưu cục bộ.</span>
+                                <button id="btn-login" class="px-4 py-2 bg-white text-black text-xs font-semibold rounded hover:bg-gray-200 transition-all flex items-center gap-2">
+                                    <i class="ph ph-google-logo"></i> Google Auth
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-analytics.js";
+
+        // Firebase Config chính xác từ yêu cầu
+        const firebaseConfig = {
+            apiKey: "AIzaSyDvhlrgyqv7v3nOjLRCt4i6UMyoQ727SOE",
+            authDomain: "clock-data-4b43f.firebaseapp.com",
+            projectId: "clock-data-4b43f",
+            storageBucket: "clock-data-4b43f.firebasestorage.app",
+            messagingSenderId: "174064325749",
+            appId: "1:174064325749:web:476e8972105ac3106c143c",
+            measurementId: "G-H221NFHJM5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const analytics = getAnalytics(app);
+
+        // State quản trị ứng dụng
+        const state = {
+            currentUser: null,
+            settings: { sound: true, is24h: true, lang: 'vi' },
+            audioCtx: null,
+            sw: { start: 0, el: 0, running: false, laps: [] }
+        };
+
+        const translations = {
+            vi: {
+                menu_home: "Trang chủ", menu_calendar: "Lịch", menu_holidays: "Ngày lễ",
+                menu_countdown: "Đếm ngược", menu_stopwatch: "Bấm giờ", menu_events: "Sự kiện",
+                menu_world: "Giờ thế giới", menu_settings: "Cài đặt", guest: "Khách",
+                click_login: "Bấm để kết nối", today: "Hôm nay", add: "Thêm",
+                days: "Ngày", hours: "Giờ", mins: "Phút", secs: "Giây",
+                sound_effects: "Âm thanh Tick Tắc", sound_desc: "Bật/tắt âm thanh kim giây di chuyển mỗi giây",
+                format_24h: "Định dạng 24 Giờ", format_24h_desc: "Sử dụng định dạng 24h thay thế cho chuẩn AM/PM",
+                account: "Tài khoản & Đồng bộ", not_logged_in: "Chưa kết nối. Dữ liệu hiện chỉ lưu cục bộ.",
+                logout: "Đăng xuất", events_login_required: "Vui lòng kết nối tài khoản Google để thiết lập và đồng bộ sự kiện cá nhân."
+            },
+            en: {
+                menu_home: "Home", menu_calendar: "Calendar", menu_holidays: "Holidays",
+                menu_countdown: "Countdown", menu_stopwatch: "Stopwatch", menu_events: "Events",
+                menu_world: "World Clock", menu_settings: "Settings", guest: "Guest",
+                click_login: "Click to connect", today: "Today", add: "Add",
+                days: "Days", hours: "Hours", mins: "Mins", secs: "Secs",
+                sound_effects: "Ticking Sound", sound_desc: "Toggle real-time second hand ticking sound",
+                format_24h: "24-Hour Format", format_24h_desc: "Use 24h standard instead of traditional AM/PM",
+                account: "Account & Sync", not_logged_in: "Not connected. Data is currently stored locally.",
+                logout: "Logout", events_login_required: "Please connect with your Google account to create and synchronize calendar events."
+            },
+            ja: {
+                menu_home: "ホーム", menu_calendar: "カレンダー", menu_holidays: "祝日",
+                menu_countdown: "カウントダウン", menu_stopwatch: "ストップウォッチ", menu_events: "イベント",
+                menu_world: "世界時計", menu_settings: "設定", guest: "ゲスト",
+                click_login: "ログインして同期", today: "今日", add: "追加",
+                days: "日", hours: "時間", mins: "分", secs: "秒",
+                sound_effects: "秒針音", sound_desc: "カチカチという秒針音を有効にします",
+                format_24h: "24時間表示", format_24h_desc: "AM/PM表記の代わりに24時間表記を使用します",
+                account: "アカウント連携", not_logged_in: "未ログイン。データはローカルに保存されます。",
+                logout: "ログアウト", events_login_required: "イベント作成機能を利用するには、Googleアカウントでログインしてください。"
+            },
+            ko: {
+                menu_home: "홈", menu_calendar: "캘린더", menu_holidays: "공휴일",
+                menu_countdown: "카운트다운", menu_stopwatch: "스톱워치", menu_events: "이벤트",
+                menu_world: "세계 시간", menu_settings: "설정", guest: "게스트",
+                click_login: "로그인하여 동기화", today: "오늘", add: "추가",
+                days: "일", hours: "시간", mins: "분", secs: "초",
+                sound_effects: "초침 소리", sound_desc: "초침이 움직일 때 소리를 활성화합니다",
+                format_24h: "24시간 형식", format_24h_desc: "AM/PM 대신 24시간 표기법을 사용합니다",
+                account: "계정 및 동기화", not_logged_in: "연결되지 않음. 데이터는 로컬에만 저장됩니다.",
+                logout: "로그아웃", events_login_required: "일정을 관리하고 동기화하려면 Google 계정으로 연동해 주세요."
+            },
+            zh: {
+                menu_home: "主页", menu_calendar: "日历", menu_holidays: "节日",
+                menu_countdown: "倒计时", menu_stopwatch: "秒表", menu_events: "事件",
+                menu_world: "世界时间", menu_settings: "设置", guest: "访客",
+                click_login: "点击登录", today: "今天", add: "添加",
+                days: "天", hours: "小时", mins: "分钟", secs: "秒",
+                sound_effects: "秒针嘀嗒声", sound_desc: "开启/关闭每秒钟的嘀嗒提示音",
+                format_24h: "24小时制", format_24h_desc: "使用24小时制代替传统的AM/PM制",
+                account: "账号与同步", not_logged_in: "未登录。数据仅保存在本地存储中。",
+                logout: "退出登录", events_login_required: "请连接Google账号以创建并同步您的个人日程事件。"
+            }
+        };
+
+        // Thiết lập ngôn ngữ
+        function setLanguage(langCode) {
+            if (!translations[langCode]) langCode = 'en';
+            state.settings.lang = langCode;
+            document.getElementById('lang-switcher').value = langCode;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[langCode][key]) {
+                    el.textContent = translations[langCode][key];
+                }
+            });
+            renderCalendarHeader();
+            renderHolidays();
+        }
+
+        // Tự động nhận diện ngôn ngữ trình duyệt của thiết bị
+        const browserLang = navigator.language.slice(0, 2);
+        setLanguage(translations[browserLang] ? browserLang : 'vi');
+
+        document.getElementById('lang-switcher').addEventListener('change', (e) => setLanguage(e.target.value));
+
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const headerTitle = document.getElementById('header-title');
+
+        function toggleSidebar(show) {
+            if (show) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('open-sidebar').addEventListener('click', () => toggleSidebar(true));
+        document.getElementById('close-sidebar').addEventListener('click', () => toggleSidebar(false));
+        overlay.addEventListener('click', () => toggleSidebar(false));
+
+        document.querySelectorAll('.menu-item[data-target]').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                
+                const target = item.getAttribute('data-target');
+                
+                // Ẩn tất cả views trước khi chuyển
+                document.querySelectorAll('.view-section').forEach(v => {
+                    v.classList.remove('active');
+                    v.classList.remove('flex-layout');
+                });
+                
+                // Hiển thị phần được nhắm mục tiêu, áp dụng cấu hình hiển thị đặc thù nếu cần
+                const targetView = document.getElementById(`view-${target}`);
+                targetView.classList.add('active');
+                if (target === 'home' || target === 'stopwatch') {
+                    targetView.classList.add('flex-layout');
+                }
+                
+                headerTitle.textContent = item.querySelector('span').textContent;
+                
+                if(window.innerWidth < 768) toggleSidebar(false);
+            });
+        });
+
+        const handHour = document.getElementById('hand-hour');
+        const handMinute = document.getElementById('hand-minute');
+        const handSecond = document.getElementById('hand-second');
+        const digitalTime = document.getElementById('digital-time');
+        const digitalAmPm = document.getElementById('digital-ampm');
+        const homeDate = document.getElementById('home-date');
+
+        const clockFace = document.getElementById('clock-face');
+        for (let i = 0; i < 60; i++) {
+            const marker = document.createElement('div');
+            marker.className = `clock-marker ${i % 5 === 0 ? 'main' : ''}`;
+            marker.style.transform = `rotate(${i * 6}deg)`;
+            clockFace.appendChild(marker);
+            
+            if (i % 5 === 0) {
+                const num = document.createElement('div');
+                num.className = 'clock-number';
+                const numVal = i === 0 ? 12 : i / 5;
+                const angle = (i * 6 - 90) * (Math.PI / 180);
+                const radius = 122; // Căn chỉnh lùi vào để tăng khoảng trống
+                num.style.left = `calc(50% + ${Math.cos(angle) * radius}px)`;
+                num.style.top = `calc(50% + ${Math.sin(angle) * radius}px)`;
+                num.innerText = numVal;
+                clockFace.appendChild(num);
+            }
+        }
+
+        // Tạo nguồn âm Tick bằng Web Audio API
+        function initAudio() {
+            if (!state.audioCtx) {
+                state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTick() {
+            if (!state.settings.sound || !state.audioCtx) return;
+            try {
+                const osc = state.audioCtx.createOscillator();
+                const gain = state.audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(600, state.audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(0.01, state.audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.25, state.audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, state.audioCtx.currentTime + 0.04);
+                osc.connect(gain);
+                gain.connect(state.audioCtx.destination);
+                osc.start();
+                osc.stop(state.audioCtx.currentTime + 0.04);
+            } catch(e) {}
+        }
+
+        document.getElementById('toggle-sound').addEventListener('click', (e) => {
+            initAudio();
+            state.settings.sound = !state.settings.sound;
+            const icon = e.currentTarget.querySelector('i');
+            if (state.settings.sound) {
+                icon.className = 'ph ph-speaker-high text-lg text-cyber-cyan';
+            } else {
+                icon.className = 'ph ph-speaker-x text-lg text-gray-500';
+            }
+            document.getElementById('setting-sound').checked = state.settings.sound;
+        });
+
+        document.getElementById('setting-sound').addEventListener('change', (e) => {
+            state.settings.sound = e.target.checked;
+        });
+        document.getElementById('setting-24h').addEventListener('change', (e) => {
+            state.settings.is24h = e.target.checked;
+        });
+
+        let lastSecond = -1;
+
+        function updateTime() {
+            const now = new Date();
+            const h = now.getHours();
+            const m = now.getMinutes();
+            const s = now.getSeconds();
+            const ms = now.getMilliseconds();
+
+            const sAngle = (s * 6) + (ms * 0.006);
+            const mAngle = (m * 6) + (s * 0.1);
+            const hAngle = ((h % 12) * 30) + (m * 0.5);
+
+            if (handSecond) handSecond.style.transform = `rotate(${sAngle}deg)`;
+            if (handMinute) handMinute.style.transform = `rotate(${mAngle}deg)`;
+            if (handHour) handHour.style.transform = `rotate(${hAngle}deg)`;
+
+            if (s !== lastSecond) {
+                if (lastSecond !== -1) playTick();
+                lastSecond = s;
+                
+                const is24 = state.settings.is24h;
+                const displayH = is24 ? h : (h % 12 || 12);
+                const ampm = is24 ? '' : (h >= 12 ? 'PM' : 'AM');
+                
+                if (digitalTime) {
+                    digitalTime.textContent = `${displayH.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                }
+                if (digitalAmPm) {
+                    digitalAmPm.textContent = ampm;
+                }
+                
+                if (homeDate) {
+                    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                    homeDate.textContent = now.toLocaleDateString(state.settings.lang, options);
+                }
+            }
+
+            requestAnimationFrame(updateTime);
+        }
+        
+        requestAnimationFrame(updateTime);
+
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+
+        function renderCalendarHeader() {
+            const daysVi = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+            const daysEn = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            const daysJa = ['日', '月', '火', '水', '木', '金', '土'];
+            const daysKo = ['일', '월', '화', '수', '목', '금', '토'];
+            const daysZh = ['日', '一', '二', '三', '四', '五', '六'];
+            
+            let days = daysVi;
+            if (state.settings.lang === 'en') days = daysEn;
+            if (state.settings.lang === 'ja') days = daysJa;
+            if (state.settings.lang === 'ko') days = daysKo;
+            if (state.settings.lang === 'zh') days = daysZh;
+            
+            document.getElementById('cal-days-header').innerHTML = days.map(d => `<div class="py-1 border-b border-[#1f2430]">${d}</div>`).join('');
+            renderCalendar(currentMonth, currentYear);
+        }
+
+        function renderCalendar(month, year) {
+            const grid = document.getElementById('calendar-grid');
+            const title = document.getElementById('calendar-month-year');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            const date = new Date(year, month, 1);
+            title.textContent = date.toLocaleDateString(state.settings.lang, { month: 'long', year: 'numeric' });
+            
+            const firstDayIndex = date.getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+
+            for(let i=0; i<firstDayIndex; i++) {
+                grid.innerHTML += `<div class="p-3 opacity-10 bg-transparent rounded"></div>`;
+            }
+
+            for(let i=1; i<=daysInMonth; i++) {
+                const isToday = i === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                const cellClass = isToday 
+                    ? `p-3 rounded bg-cyber-cyan text-black font-extrabold flex items-center justify-center cursor-pointer shadow-[0_0_12px_rgba(0,229,255,0.4)]`
+                    : `p-3 rounded bg-[#161922] hover:bg-white/10 text-white font-medium flex items-center justify-center cursor-pointer transition border border-transparent hover:border-cyber-cyan/30`;
+                
+                grid.innerHTML += `<div class="${cellClass}">${i}</div>`;
+            }
+        }
+
+        document.getElementById('cal-prev').addEventListener('click', () => { currentMonth--; if(currentMonth<0){currentMonth=11;currentYear--;} renderCalendar(currentMonth, currentYear); });
+        document.getElementById('cal-next').addEventListener('click', () => { currentMonth++; if(currentMonth>11){currentMonth=0;currentYear++;} renderCalendar(currentMonth, currentYear); });
+        document.getElementById('cal-today').addEventListener('click', () => { currentMonth = new Date().getMonth(); currentYear = new Date().getFullYear(); renderCalendar(currentMonth, currentYear); });
+        
+        renderCalendarHeader();
+
+        const worldClocks = [
+            { name: 'Việt Nam', tz: 'Asia/Ho_Chi_Minh' },
+            { name: 'Hoa Kỳ (New York)', tz: 'America/New_York' },
+            { name: 'Nhật Bản (Tokyo)', tz: 'Asia/Tokyo' },
+            { name: 'Hàn Quốc (Seoul)', tz: 'Asia/Seoul' },
+            { name: 'Anh Quốc (London)', tz: 'Europe/London' },
+            { name: 'Đức (Berlin)', tz: 'Europe/Berlin' },
+            { name: 'Pháp (Paris)', tz: 'Europe/Paris' },
+            { name: 'Úc (Sydney)', tz: 'Australia/Sydney' }
+        ];
+
+        function renderWorldClocks() {
+            const container = document.getElementById('world-clock-grid');
+            if(!container) return;
+            
+            const now = new Date();
+            let html = '';
+            worldClocks.forEach(wc => {
+                try {
+                    const timeString = now.toLocaleTimeString(state.settings.lang, {
+                        timeZone: wc.tz,
+                        hour12: !state.settings.is24h,
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+                    const dateString = now.toLocaleDateString(state.settings.lang, {
+                        timeZone: wc.tz,
+                        month: 'short',
+                        day: 'numeric',
+                        weekday: 'short'
+                    });
+                    
+                    html += `
+                        <div class="solid-panel p-5 flex justify-between items-center bg-[#111318]/90">
+                            <div>
+                                <h4 class="text-sm font-bold text-white tracking-wider">${wc.name}</h4>
+                                <p class="text-[10px] text-gray-400 mt-1 uppercase font-semibold">${dateString}</p>
+                            </div>
+                            <div class="font-cyber text-xl font-bold text-cyber-cyan tracking-wider">${timeString}</div>
+                        </div>
+                    `;
+                } catch(e) {}
+            });
+            container.innerHTML = html;
+        }
+        setInterval(renderWorldClocks, 1000);
+
+        function updateCountdowns() {
+            const targetDate = new Date("Jan 1, 2027 00:00:00").getTime();
+            const now = new Date().getTime();
+            const difference = targetDate - now;
+
+            if (difference < 0) return;
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            const dEl = document.getElementById('cd-d');
+            const hEl = document.getElementById('cd-h');
+            const mEl = document.getElementById('cd-m');
+            const sEl = document.getElementById('cd-s');
+
+            if(dEl) dEl.textContent = days.toString().padStart(2, '0');
+            if(hEl) hEl.textContent = hours.toString().padStart(2, '0');
+            if(mEl) mEl.textContent = minutes.toString().padStart(2, '0');
+            if(sEl) sEl.textContent = seconds.toString().padStart(2, '0');
+        }
+        setInterval(updateCountdowns, 1000);
+
+        let swAnimFrame;
+        const swTimeEl = document.getElementById('sw-time');
+        const swMsEl = document.getElementById('sw-ms');
+        const swProgress = document.getElementById('sw-progress');
+
+        function formatSW(totalMs) {
+            const min = Math.floor(totalMs / 60000);
+            const sec = Math.floor((totalMs % 60000) / 1000);
+            const ms = Math.floor((totalMs % 1000) / 10);
+            return `${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}.${ms.toString().padStart(2,'0')}`;
+        }
+
+        function updateSW() {
+            if (state.sw.running) {
+                state.sw.el = Date.now() - state.sw.start;
+            }
+            if (swTimeEl) swTimeEl.textContent = formatSW(state.sw.el);
+            if (swMsEl) swMsEl.textContent = `${(state.sw.el % 1000).toString().padStart(3, '0')} ms`;
+            
+            const progressPercent = (state.sw.el % 60000) / 60000;
+            const offset = 289 - (progressPercent * 289);
+            if (swProgress) swProgress.style.strokeDashoffset = offset;
+
+            if (state.sw.running) swAnimFrame = requestAnimationFrame(updateSW);
+        }
+
+        document.getElementById('sw-start').addEventListener('click', (e) => {
+            initAudio();
+            const btn = e.currentTarget;
+            if (!state.sw.running) {
+                state.sw.start = Date.now() - state.sw.el;
+                state.sw.running = true;
+                btn.innerHTML = '<i class="ph ph-pause text-xl"></i>';
+                btn.className = btn.className.replace('text-cyber-cyan', 'text-cyber-pink').replace('border-cyber-cyan', 'border-cyber-pink');
+                document.getElementById('sw-lap').removeAttribute('disabled');
+                updateSW();
+            } else {
+                state.sw.running = false;
+                cancelAnimationFrame(swAnimFrame);
+                btn.innerHTML = '<i class="ph ph-play text-xl"></i>';
+                btn.className = btn.className.replace('text-cyber-pink', 'text-cyber-cyan').replace('border-cyber-pink', 'border-cyber-cyan');
+            }
+        });
+
+        document.getElementById('sw-lap').addEventListener('click', () => {
+            if (state.sw.running) {
+                state.sw.laps.push(state.sw.el);
+                const lapsContainer = document.getElementById('sw-laps');
+                const lapCount = state.sw.laps.length;
+                lapsContainer.innerHTML = `
+                    <div class="flex justify-between items-center py-2 border-b border-[#1f2430] text-xs">
+                        <span class="text-gray-400 font-semibold uppercase">Vòng ${lapCount}</span>
+                        <span class="font-cyber text-cyber-cyan font-bold">${formatSW(state.sw.el)}</span>
+                    </div>
+                ` + lapsContainer.innerHTML;
+            }
+        });
+
+        document.getElementById('sw-reset').addEventListener('click', () => {
+            state.sw.running = false;
+            cancelAnimationFrame(swAnimFrame);
+            state.sw.el = 0;
+            state.sw.laps = [];
+            if (swTimeEl) swTimeEl.textContent = '00:00.00';
+            if (swMsEl) swMsEl.textContent = '000 ms';
+            if (swProgress) swProgress.style.strokeDashoffset = 289;
+            document.getElementById('sw-laps').innerHTML = '';
+            const startBtn = document.getElementById('sw-start');
+            startBtn.innerHTML = '<i class="ph ph-play text-xl"></i>';
+            startBtn.className = "w-12 h-12 rounded-full bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/30 flex items-center justify-center hover:bg-cyber-cyan hover:text-black transition-all";
+            document.getElementById('sw-lap').setAttribute('disabled', 'true');
+        });
+
+        const holidaysDb = {
+            vi: [
+                { name: "Tết Nguyên Đán", desc: "Tết cổ truyền dân tộc" },
+                { name: "Quốc khánh Việt Nam", desc: "Ngày 2 tháng 9" },
+                { name: "Giáng Sinh", desc: "Lễ Giáng sinh quốc tế" },
+                { name: "Năm Mới Dương Lịch", desc: "Ngày đầu năm mới" }
+            ],
+            en: [
+                { name: "New Year's Day", desc: "January 1" },
+                { name: "Christmas Day", desc: "December 25" },
+                { name: "Thanksgiving", desc: "National holiday" }
+            ],
+            ja: [
+                { name: "元日 (Ganjitsu)", desc: "New Year's Day" },
+                { name: "憲法記念日", desc: "Constitution Memorial Day" }
+            ],
+            ko: [
+                { name: "설날 (Seollal)", desc: "Korean New Year" },
+                { name: "광복절 (Gwangbokjeol)", desc: "Liberation Day" }
+            ],
+            zh: [
+                { name: "春节 (Spring Festival)", desc: "Traditional Chinese New Year" },
+                { name: "国庆节 (National Day)", desc: "October 1" }
+            ]
+        };
+
+        function renderHolidays() {
+            const container = document.getElementById('holidays-container');
+            if(!container) return;
+            const lang = state.settings.lang || 'vi';
+            const holidays = holidaysDb[lang] || holidaysDb['en'];
+            
+            container.innerHTML = holidays.map(h => `
+                <div class="solid-panel p-5 bg-[#111318]/90 border border-[#1f2430]">
+                    <h4 class="text-sm font-bold text-white">${h.name}</h4>
+                    <p class="text-xs text-gray-400 mt-1">${h.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        const btnLogin = document.getElementById('btn-login');
+        const authContainer = document.getElementById('auth-container');
+        const settingAuthStatus = document.getElementById('setting-auth-status');
+
+        function updateAuthUI(user) {
+            if (user) {
+                document.getElementById('user-name').textContent = user.displayName;
+                document.getElementById('user-email').textContent = user.email;
+                if(user.photoURL) {
+                    document.getElementById('user-avatar').innerHTML = `<img src="${user.photoURL}" class="w-full h-full object-cover">`;
+                }
+                
+                if (settingAuthStatus) {
+                    settingAuthStatus.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <img src="${user.photoURL}" class="w-8 h-8 rounded-full border border-[#1f2430]">
+                            <div>
+                                <p class="text-xs text-white font-bold">${user.displayName}</p>
+                                <p class="text-[10px] text-cyber-cyan font-semibold">Đồng bộ Cloud hoạt động</p>
+                            </div>
+                        </div>
+                        <button id="btn-logout" class="px-3 py-1.5 bg-cyber-pink/10 text-cyber-pink border border-cyber-pink/30 rounded text-xs font-semibold hover:bg-cyber-pink hover:text-black transition-all" data-i18n="logout">Đăng xuất</button>
+                    `;
+                    document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
+                }
+                // Đồng bộ hóa view sự kiện khi đăng nhập
+                const eventView = document.getElementById('view-events');
+                if (eventView) {
+                    eventView.innerHTML = `
+                        <div class="max-w-4xl mx-auto">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-lg font-cyber font-bold text-white tracking-wider">Sự kiện cá nhân của bạn</h2>
+                                <button class="px-3.5 py-1.5 bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/30 rounded text-xs font-semibold hover:bg-cyber-cyan/20 transition-all flex items-center gap-2">
+                                    <i class="ph ph-plus"></i> <span>Tạo sự kiện</span>
+                                </button>
+                            </div>
+                            <div class="solid-panel p-5 bg-[#111318]/90">
+                                <p class="text-xs text-gray-400">Danh sách sự kiện đồng bộ từ đám mây rỗng.</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                document.getElementById('user-name').textContent = translations[state.settings.lang].guest;
+                document.getElementById('user-email').textContent = translations[state.settings.lang].click_login;
+                document.getElementById('user-avatar').innerHTML = `<i class="ph ph-user text-lg text-gray-400"></i>`;
+                
+                if (settingAuthStatus) {
+                    settingAuthStatus.innerHTML = `
+                        <span class="text-xs text-gray-400" data-i18n="not_logged_in">${translations[state.settings.lang].not_logged_in}</span>
+                        <button id="btn-login-inner" class="px-4 py-2 bg-white text-black text-xs font-bold rounded hover:bg-gray-200 transition-all flex items-center gap-2">
+                            <i class="ph ph-google-logo"></i> Google Auth
+                        </button>
+                    `;
+                    document.getElementById('btn-login-inner').addEventListener('click', handleLogin);
+                }
+            }
+        }
+
+        const handleLogin = async () => {
+            const provider = new GoogleAuthProvider();
+            try {
+                document.getElementById('app-loader').style.display = 'flex';
+                document.getElementById('app-loader').style.opacity = '1';
+                
+                await signInWithPopup(auth, provider);
+                const user = auth.currentUser;
+                const userRef = doc(db, 'users', user.uid);
+                const docSnap = await getDoc(userRef);
+                if(!docSnap.exists()) {
+                    await setDoc(userRef, {
+                        email: user.email,
+                        name: user.displayName,
+                        createdAt: new Date(),
+                        settings: state.settings
+                    });
+                } else {
+                    const data = docSnap.data();
+                    if(data.settings) {
+                        state.settings = data.settings;
+                        document.getElementById('setting-sound').checked = state.settings.sound;
+                        document.getElementById('setting-24h').checked = state.settings.is24h;
+                        setLanguage(state.settings.lang);
+                    }
+                }
+            } catch (error) {
+                console.error("Login failed:", error);
+            } finally {
+                setTimeout(() => {
+                    document.getElementById('app-loader').style.opacity = '0';
+                    setTimeout(() => document.getElementById('app-loader').style.display = 'none', 400);
+                }, 400);
+            }
+        };
+
+        if (btnLogin) {
+            btnLogin.addEventListener('click', handleLogin);
+        }
+        authContainer.addEventListener('click', () => {
+            if(!auth.currentUser) handleLogin();
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            state.currentUser = user;
+            updateAuthUI(user);
+        });
+
+        // Tắt bộ nạp trang khi ứng dụng hoàn tất quá trình tải
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('app-loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 450);
+            }, 600);
+        });
+    </script>
+</body>
+</html>
